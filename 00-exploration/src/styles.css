@@ -1,0 +1,177 @@
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600;800&display=swap');
+
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #ffffff;
+  min-height: 100vh;
+  overflow: hidden;
+  color: #000000;
+}
+
+/* App container */
+.app {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+.app-header {
+  background: #ffffff;
+  padding: 24px;
+  text-align: center;
+  color: #000000;
+  border-bottom: 1px solid #000000;
+}
+
+.app-header h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 32px;
+  margin-bottom: 8px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.app-header p {
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* Draggable Card Styles */
+.card {
+  width: 320px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  user-select: none;
+  transition: transform 0.1s ease;
+}
+
+.card:hover {
+  /* No hover effects - keep it minimal */
+}
+
+.card.dragging {
+  transform: scale(0.98);
+  z-index: 1000;
+}
+
+/* Spatial enhancement */
+.card.spatial {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+/* Card header */
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #000000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+}
+
+.card-header h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #000000;
+  letter-spacing: -0.01em;
+}
+
+.close-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 400;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.1s ease;
+}
+
+.close-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* Card content */
+.card-content {
+  padding: 20px;
+  color: #000000;
+  line-height: 1.6;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* Spatial badge */
+.spatial-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: #000000;
+  color: #ffffff;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Unbounded', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Controls */
+.controls {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 100;
+}
+
+.add-btn {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #000000;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.1s ease;
+}
+
+.add-btn:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .card {
+    width: 300px;
+  }
+  
+  .app-header {
+    padding: 20px;
+  }
+  
+  .app-header h1 {
+    font-size: 28px;
+  }
+  
+  .controls {
+    top: 20px;
+    left: 20px;
+  }
+}

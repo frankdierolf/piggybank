@@ -1,0 +1,248 @@
+/* WebSpatial / WebXR specific styles */
+
+/* Base spatial container styles */
+.spatial-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* Spatial mode enhancements */
+.spatial-mode {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.spatial-mode .cards-viewport {
+  perspective: inherit;
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+
+/* Flat mode fallback */
+.flat-mode {
+  perspective: none;
+}
+
+.flat-mode .cards-viewport {
+  width: 100%;
+  height: 100%;
+  transform-style: flat;
+}
+
+/* WebXR/WebSpatial detection classes */
+.webxr-supported {
+  --spatial-multiplier: 1;
+}
+
+.webxr-not-supported {
+  --spatial-multiplier: 0;
+}
+
+/* Progressive enhancement for spatial features */
+.spatial-enhanced {
+  transform-style: preserve-3d;
+  backdrop-filter: blur(8px);
+}
+
+.spatial-enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Depth-based visual hierarchy system */
+.depth-layer-1 { z-index: 1000; }
+.depth-layer-2 { z-index: 900; }
+.depth-layer-3 { z-index: 800; }
+.depth-layer-4 { z-index: 700; }
+.depth-layer-5 { z-index: 600; }
+
+/* Spatial interaction states */
+.spatial-hoverable:hover {
+  transform: translateZ(10px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.spatial-dragging {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+.spatial-focused {
+  outline: 3px solid rgba(255, 215, 0, 0.8);
+  outline-offset: 4px;
+}
+
+/* WebXR immersive mode styles */
+.webxr-immersive {
+  background: transparent;
+}
+
+.webxr-immersive .app-header {
+  display: none;
+}
+
+.webxr-immersive .spatial-controls {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(20px);
+}
+
+/* Spatial grid system for layout assistance */
+.spatial-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.spatial-grid.visible {
+  opacity: 0.1;
+}
+
+.spatial-grid::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Spatial performance optimizations */
+.spatial-optimized {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.spatial-optimized * {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Spatial accessibility enhancements */
+.spatial-accessible {
+  focus-visible: {
+    outline: 3px solid #ffd700;
+    outline-offset: 5px;
+  }
+}
+
+/* Reduced motion spatial fallbacks */
+@media (prefers-reduced-motion: reduce) {
+  .spatial-mode {
+    perspective: none !important;
+  }
+  
+  .spatial-enhanced {
+    transform-style: flat !important;
+  }
+  
+  .spatial-hoverable:hover {
+    transform: none !important;
+  }
+  
+  .spatial-dragging {
+    transform: none !important;
+  }
+}
+
+/* High performance spatial rendering */
+@media (min-resolution: 2dppx) {
+  .spatial-mode {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Spatial container breakpoints */
+@media (max-width: 1200px) {
+  .spatial-mode {
+    perspective: 800px;
+  }
+}
+
+@media (max-width: 768px) {
+  .spatial-mode {
+    perspective: 600px;
+  }
+  
+  .spatial-enhanced::before {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .spatial-mode {
+    perspective: none;
+    transform-style: flat;
+  }
+  
+  .spatial-enhanced {
+    backdrop-filter: none;
+    transform-style: flat;
+  }
+}
+
+/* Spatial debugging utilities (development only) */
+.spatial-debug {
+  border: 1px dashed rgba(255, 0, 0, 0.5);
+}
+
+.spatial-debug::after {
+  content: attr(data-spatial-info);
+  position: absolute;
+  top: -20px;
+  left: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 3px;
+  pointer-events: none;
+  font-family: monospace;
+}
+
+/* WebXR controller support styles */
+.webxr-controller-pointer {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 215, 0, 0.8);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+
+.webxr-controller-ray {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255, 215, 0, 0.8), transparent);
+  pointer-events: none;
+  z-index: 9998;
+  transform-origin: left center;
+}

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Piggy Bank</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-miterlimit='10' stroke-width='1'><path d='m5.5 10.5l-3 4.5l-2-.5v4l2-.5l3 3.5v2l3-2h4l4.5 2l-.5-2.5l2.5-5l-2.5-6.5H8L5.5 7zm0 3v1M19 16l1.5-2.5l1.5 2l1.5-1.5M9.607 11.5h4m-1.357-9H11l-.5.667L11 4h1l.5.75l-.5.75h-1.25'/><path d='m8.5 2.25l3-1.75l3 1.75v3.5l-3 1.75l-3-1.75z'/></g></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Unbounded', monospace;
+            background: white;
+            color: black;
+            overflow: hidden;
+            user-select: none;
+        }
+        
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: black;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 1000;
+            border-bottom: 2px solid black;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .logo svg {
+            stroke: white;
+        }
+        
+        .wallet {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .wallet-logo {
+            fill: white;
+        }
+        
+        .dots-container {
+            display: flex;
+            gap: 0.3rem;
+        }
+        
+        .dot {
+            fill: white;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.empty {
+            fill: transparent;
+            stroke: white;
+            stroke-width: 1px;
+        }
+        
+        .piggy-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 500px;
+            background: white;
+            border: 3px solid black;
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            cursor: grab;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .piggy-card:active {
+            cursor: grabbing;
+        }
+        
+        .piggy-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .piggy-badge {
+            position: absolute;
+            top: -25px;
+            right: -25px;
+            background: black;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 2px solid white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+        }
+        
+        .scene-container {
+            flex: 1;
+            border: 2px solid black;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            background: #f8f8f8;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        button {
+            flex: 1;
+            padding: 1rem;
+            font-family: 'Unbounded', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid black;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            color: black;
+        }
+        
+        button:hover {
+            background: black;
+            color: white;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f0f0f0;
+        }
+        
+        button:disabled:hover {
+            background: #f0f0f0;
+            color: black;
+        }
+        
+        canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: black;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-family: 'Unbounded', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 2000;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            border: 2px solid white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1">
+                    <path d="m5.5 10.5l-3 4.5l-2-.5v4l2-.5l3 3.5v2l3-2h4l4.5 2l-.5-2.5l2.5-5l-2.5-6.5H8L5.5 7zm0 3v1M19 16l1.5-2.5l1.5 2l1.5-1.5M9.607 11.5h4m-1.357-9H11l-.5.667L11 4h1l.5.75l-.5.75h-1.25"/>
+                    <path d="m8.5 2.25l3-1.75l3 1.75v3.5l-3 1.75l-3-1.75z"/>
+                </g>
+            </svg>
+            Piggy Bank
+        </div>
+        <div class="wallet">
+            <svg class="wallet-logo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M12 0c2.39 0 4.328 1.127 4.328 2.517S14.39 5.034 12 5.034S7.672 3.907 7.672 2.517S9.61 0 12 0m0 18.966c2.39 0 4.328 1.127 4.328 2.517S14.39 24 12 24s-4.328-1.127-4.328-2.517S9.61 18.966 12 18.966M1.606 6C2.8 3.93 4.747 2.816 5.952 3.511s1.212 2.937.017 5.007s-3.141 3.182-4.345 2.489S.411 8.07 1.606 6m16.427 9.483c1.2-2.07 3.139-3.184 4.343-2.489s1.211 2.936.016 5.006s-3.14 3.185-4.344 2.49s-1.211-2.937-.015-5.007m-16.409-2.49c1.205-.7 3.15.419 4.346 2.489s1.187 4.311-.018 5.007S2.8 20.07 1.607 18s-1.187-4.311.017-5.007m16.425-9.481c1.2-.695 3.149.419 4.344 2.489s1.188 4.311-.016 5.007s-3.148-.42-4.343-2.49s-1.188-4.311.015-5.006"/>
+            </svg>
+            <div class="dots-container" id="walletDots">
+                <!-- Dots will be generated here -->
+            </div>
+        </div>
+    </header>
+    
+    <div class="piggy-card" id="piggyCard">
+        <div class="piggy-badge" id="piggyBadge">0</div>
+        <div class="card-header">
+        </div>
+        <div class="scene-container" id="sceneContainer">
+            <!-- Three.js canvas will be added here -->
+        </div>
+        <div class="controls">
+            <button id="fundBtn">Fund</button>
+            <button id="withdrawBtn">Withdraw</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        
+        // Game state
+        let walletDots = 5;
+        let piggyDots = 0;
+        let piggyModel = null;
+        let originalScale = { x: 1, y: 1, z: 1 };
+        
+        // Three.js setup
+        const sceneContainer = document.getElementById('sceneContainer');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8f8f8);
+        
+        const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        sceneContainer.appendChild(renderer.domElement);
+        
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(5, 5, 5);
+        directionalLight.castShadow = true;
+        scene.add(directionalLight);
+        
+        // Controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enableZoom = true;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1;
+        
+        // Load piggy bank model
+        const loader = new GLTFLoader();
+        loader.load('./piggy_bank.glb', (gltf) => {
+            piggyModel = gltf.scene;
+            
+            // Store original scale
+            originalScale.x = piggyModel.scale.x;
+            originalScale.y = piggyModel.scale.y;
+            originalScale.z = piggyModel.scale.z;
+            
+            // Center and scale the model
+            const box = new THREE.Box3().setFromObject(piggyModel);
+            const center = box.getCenter(new THREE.Vector3());
+            piggyModel.position.sub(center);
+            
+            // Scale based on box size
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const scale = 2 / maxDim;
+            piggyModel.scale.multiplyScalar(scale);
+            
+            // Update original scale reference
+            originalScale.x = piggyModel.scale.x;
+            originalScale.y = piggyModel.scale.y;
+            originalScale.z = piggyModel.scale.z;
+            
+            scene.add(piggyModel);
+        }, undefined, (error) => {
+            console.error('Error loading piggy bank model:', error);
+            // Add a fallback cube if model fails to load
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material = new THREE.MeshLambertMaterial({ color: 0xffc0cb });
+            piggyModel = new THREE.Mesh(geometry, material);
+            originalScale = { x: 1, y: 1, z: 1 };
+            scene.add(piggyModel);
+        });
+        
+        camera.position.z = 4;
+        
+        // Resize handler
+        function resizeRenderer() {
+            const rect = sceneContainer.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        // Initialize
+        resizeRenderer();
+        animate();
+        window.addEventListener('resize', resizeRenderer);
+        
+        // UI Functions
+        function createDotSVG(filled = true) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '20');
+            svg.setAttribute('height', '20');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('class', filled ? 'dot' : 'dot empty');
+            
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M12 0c2.39 0 4.328 1.127 4.328 2.517S14.39 5.034 12 5.034S7.672 3.907 7.672 2.517S9.61 0 12 0m0 18.966c2.39 0 4.328 1.127 4.328 2.517S14.39 24 12 24s-4.328-1.127-4.328-2.517S9.61 18.966 12 18.966M1.606 6C2.8 3.93 4.747 2.816 5.952 3.511s1.212 2.937.017 5.007s-3.141 3.182-4.345 2.489S.411 8.07 1.606 6m16.427 9.483c1.2-2.07 3.139-3.184 4.343-2.489s1.211 2.936.016 5.006s-3.14 3.185-4.344 2.49s-1.211-2.937-.015-5.007m-16.409-2.49c1.205-.7 3.15.419 4.346 2.489s1.187 4.311-.018 5.007S2.8 20.07 1.607 18s-1.187-4.311.017-5.007m16.425-9.481c1.2-.695 3.149.419 4.344 2.489s1.188 4.311-.016 5.007s-3.148-.42-4.343-2.49s-1.188-4.311.015-5.006');
+            
+            svg.appendChild(path);
+            return svg;
+        }
+        
+        function updateWalletDisplay() {
+            const container = document.getElementById('walletDots');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const dot = createDotSVG(i < walletDots);
+                container.appendChild(dot);
+            }
+        }
+        
+        function updatePiggyBadge() {
+            document.getElementById('piggyBadge').textContent = piggyDots;
+        }
+        
+        function updatePiggySize() {
+            if (piggyModel) {
+                const growthFactor = 1 + (piggyDots * 0.2);
+                const newScale = {
+                    x: originalScale.x * growthFactor,
+                    y: originalScale.y * growthFactor,
+                    z: originalScale.z * growthFactor
+                };
+                
+                // Smooth scaling animation
+                const duration = 500;
+                const startScale = { ...piggyModel.scale };
+                const startTime = Date.now();
+                
+                function animateScale() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeProgress = 1 - Math.pow(1 - progress, 3); // Ease out cubic
+                    
+                    piggyModel.scale.x = startScale.x + (newScale.x - startScale.x) * easeProgress;
+                    piggyModel.scale.y = startScale.y + (newScale.y - startScale.y) * easeProgress;
+                    piggyModel.scale.z = startScale.z + (newScale.z - startScale.z) * easeProgress;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateScale);
+                    }
+                }
+                
+                animateScale();
+            }
+        }
+        
+        function updateButtons() {
+            document.getElementById('fundBtn').disabled = walletDots === 0;
+            document.getElementById('withdrawBtn').disabled = piggyDots === 0;
+        }
+        
+        function showToast(message) {
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 300);
+            }, 2000);
+        }
+        
+        function fund() {
+            if (walletDots > 0) {
+                walletDots--;
+                piggyDots++;
+                updateWalletDisplay();
+                updatePiggyBadge();
+                updatePiggySize();
+                updateButtons();
+                showToast('+1 dot added');
+            }
+        }
+        
+        function withdraw() {
+            if (piggyDots > 0) {
+                walletDots = 5;
+                piggyDots = 0;
+                updateWalletDisplay();
+                updatePiggyBadge();
+                updatePiggySize();
+                updateButtons();
+            }
+        }
+        
+        // Card dragging functionality
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        const card = document.getElementById('piggyCard');
+        
+        function startDrag(e) {
+            // Don't drag if clicking on buttons or canvas
+            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'CANVAS') return;
+            
+            isDragging = true;
+            const rect = card.getBoundingClientRect();
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            
+            dragOffset.x = clientX - rect.left - rect.width / 2;
+            dragOffset.y = clientY - rect.top - rect.height / 2;
+            
+            card.style.transition = 'none';
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('touchend', stopDrag);
+        }
+        
+        function drag(e) {
+            if (!isDragging) return;
+            
+            e.preventDefault();
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            
+            const x = clientX - dragOffset.x;
+            const y = clientY - dragOffset.y;
+            
+            card.style.left = x + 'px';
+            card.style.top = y + 'px';
+            card.style.transform = 'translate(-50%, -50%)';
+        }
+        
+        function stopDrag() {
+            isDragging = false;
+            card.style.transition = 'box-shadow 0.3s ease';
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+        
+        // Event listeners
+        document.getElementById('fundBtn').addEventListener('click', fund);
+        document.getElementById('withdrawBtn').addEventListener('click', withdraw);
+        card.addEventListener('mousedown', startDrag);
+        card.addEventListener('touchstart', startDrag);
+        
+        // Initialize UI
+        updateWalletDisplay();
+        updatePiggyBadge();
+        updateButtons();
+    </script>
+</body>
+</html>

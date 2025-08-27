@@ -1,0 +1,216 @@
+.draggable-card {
+  width: 300px;
+  min-height: 120px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+  user-select: none;
+  will-change: transform;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Spatial enhancement when WebSpatial is available */
+.spatial-enabled.draggable-card {
+  transform-style: preserve-3d;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.spatial-enabled.draggable-card:hover {
+  box-shadow: 
+    0 10px 20px rgba(0, 0, 0, 0.15),
+    0 0 40px rgba(0, 100, 255, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.draggable-card.dragging {
+  opacity: 0.9;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+  transform: scale(1.02);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.draggable-card.minimized {
+  min-height: auto;
+  height: 45px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+}
+
+.minimized .card-header {
+  border-bottom: none;
+  border-radius: 12px;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.card-content {
+  padding: 16px;
+  min-height: 60px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.card-content p {
+  margin: 0;
+}
+
+.card-controls {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.card-controls button {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #666;
+}
+
+.card-controls button:hover {
+  background: rgba(0, 0, 0, 0.2);
+  transform: scale(1.1);
+  color: #333;
+}
+
+.minimize-btn:hover {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ff6b35;
+}
+
+.close-btn:hover {
+  background: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+}
+
+.spatial-indicator {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-family: 'Monaco', 'Menlo', monospace;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.spatial-enabled:hover .spatial-indicator {
+  opacity: 1;
+}
+
+.elevation-value {
+  display: block;
+  font-size: 9px;
+  color: #ffd700;
+  margin-top: 2px;
+}
+
+/* Depth-based visual hierarchy */
+.spatial-enabled.draggable-card.depth-near {
+  filter: brightness(1.05);
+  transform: scale(1.02);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.spatial-enabled.draggable-card.depth-far {
+  filter: brightness(0.95);
+  opacity: 0.9;
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Animation for minimize/maximize */
+.draggable-card {
+  transition: height 0.3s ease, min-height 0.3s ease;
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .draggable-card {
+    cursor: grab;
+  }
+  
+  .draggable-card.dragging {
+    cursor: grabbing;
+  }
+  
+  .card-controls button {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  
+  .spatial-indicator {
+    bottom: -35px;
+    font-size: 12px;
+    padding: 6px 14px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .draggable-card {
+    background: white;
+    border: 2px solid #000;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  .card-header h3 {
+    color: #000;
+  }
+  
+  .card-content {
+    color: #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .draggable-card {
+    transition: none;
+  }
+  
+  .spatial-indicator {
+    transition: none;
+  }
+  
+  .card-controls button {
+    transition: none;
+  }
+}
