@@ -2,7 +2,7 @@
 
 **Visual savings made tangible through WebSpatial technology**
 
-[![Application Video](https://img.shields.io/badge/📹_Application_Video-Watch_Now-red?style=for-the-badge)](https://youtu.be/Y_kInG4obvw) [![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Try_It-blue?style=for-the-badge)](./01-demo/index.html)
+[![Application Video](https://img.shields.io/badge/📹_Application_Video-Watch_Now-red?style=for-the-badge)](https://youtu.be/Y_kInG4obvw) [![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Try_It-blue?style=for-the-badge)](https://piggybankdemo.netlify.app)
 
 ---
 
